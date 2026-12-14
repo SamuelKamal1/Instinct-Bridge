@@ -17,7 +17,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python-version: ["3.9", "3.11", "3.13"]
+        python-version: ["3.11", "3.13"]
+        # ubuntu-latest has moved to an image with no Python 3.9 build, so the 3.9
+        # slots are pinned to ubuntu-24.04 (still supported) and to Windows.
+        include:
+          - os: ubuntu-24.04
+            python-version: "3.9"
+          - os: windows-latest
+            python-version: "3.9"
     steps:
       - uses: actions/checkout@v4
 
