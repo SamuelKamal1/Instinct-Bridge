@@ -1,7 +1,12 @@
 # Instinct bridge over Telegram
 
+[![CI](https://github.com/SamuelKamal1/Instinct-Bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/SamuelKamal1/Instinct-Bridge/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](pyproject.toml)
+[![Release](https://img.shields.io/github/v/release/SamuelKamal1/Instinct-Bridge)](https://github.com/SamuelKamal1/Instinct-Bridge/releases)
+
 One script that lets you talk to Instinct from a terminal or from any program that
-speaks OpenAI, over Telegram.
+speaks OpenAI or Anthropic, over Telegram.
 
 How it works: the script signs in with your own Telegram account (Telethon), sends
 your request to the bot `@instinct_telegram_bot`, waits for the reply and hands it
@@ -140,13 +145,13 @@ matters is the session file (your login) and one in-memory lock (one request at 
 
 ## Which clients work
 
-| Client                  | What you set up                                                                              | Endpoint it calls                                        | Notes                                           |
-| ----------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------- |
-| opencode                | `config/opencode.json` (section 7)                                                           | `POST /v1/chat/completions`                              | OpenAI-compatible provider, tools and images on |
-| VS Code Copilot Chat    | `config/chatLanguageModels.json`, Custom Endpoint, API type **Chat Completions** (section 8) | `POST /v1/chat/completions`                              | needs `toolCalling: true` for agent mode        |
-| Claude Code             | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_MODEL`, or `claude.ps1`             | `POST /v1/messages` and `POST /v1/messages/count_tokens` | Anthropic Messages API, tools as `tool_use`     |
-| curl, or any OpenAI SDK | base URL `http://127.0.0.1:8787/v1`                                                          | `POST /v1/chat/completions`                              | the quickest check                              |
-| any Anthropic SDK       | base URL `http://127.0.0.1:8787`                                                             | `POST /v1/messages`                                      | no `/v1` suffix in the base URL                 |
+| Client | What you set up | Endpoint it calls | Notes |
+|---|---|---|---|
+| opencode | `config/opencode.json` (section 7) | `POST /v1/chat/completions` | OpenAI-compatible provider, tools and images on |
+| VS Code Copilot Chat | `config/chatLanguageModels.json`, Custom Endpoint, API type **Chat Completions** (section 8) | `POST /v1/chat/completions` | needs `toolCalling: true` for agent mode |
+| Claude Code | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_MODEL`, or `claude.ps1` | `POST /v1/messages` and `POST /v1/messages/count_tokens` | Anthropic Messages API, tools as `tool_use` |
+| curl, or any OpenAI SDK | base URL `http://127.0.0.1:8787/v1` | `POST /v1/chat/completions` | the quickest check |
+| any Anthropic SDK | base URL `http://127.0.0.1:8787` | `POST /v1/messages` | no `/v1` suffix in the base URL |
 
 Every client can also call `GET /v1/models` (send the key when `BRIDGE_API_KEY` is set) and `GET /health`.
 
@@ -286,7 +291,7 @@ instinct-bridge --status
 ## 1) Get api_id and api_hash
 
 1. Open <https://my.telegram.org> in a browser.
-2. Type your phone number in international Telegram format, for example `+201200000000`,
+2. Type your phone number in international Telegram format, for example `+201206109475`,
    and press Next.
 3. A code arrives inside Telegram itself (a Telegram message, usually not an SMS).
    Type it.
@@ -312,26 +317,26 @@ commit it to git.
 
 No key is written inside the code. Everything comes from environment variables:
 
-| Variable                  | Required | Default                  | Purpose                                                                           |
-| ------------------------- | -------- | ------------------------ | --------------------------------------------------------------------------------- |
-| `TELEGRAM_API_ID`         | yes      | -                        | the api_id number                                                                 |
-| `TELEGRAM_API_HASH`       | yes      | -                        | the api_hash                                                                      |
-| `TELEGRAM_SESSION`        | no       | `instinct_bridge`        | session file path (`.session` is appended)                                        |
-| `INSTINCT_BOT`            | no       | `@instinct_telegram_bot` | Instinct bot username                                                             |
-| `BRIDGE_TIMEOUT`          | no       | `180`                    | maximum seconds to wait for a reply                                               |
-| `BRIDGE_HOST`             | no       | `127.0.0.1`              | server address                                                                    |
-| `BRIDGE_PORT`             | no       | `8787`                   | server port                                                                       |
-| `BRIDGE_MODEL`            | no       | `instinct-telegram`      | model name the server advertises                                                  |
-| `BRIDGE_API_KEY`          | no       | empty                    | if set, every request must send `Authorization: Bearer <key>`                     |
-| `BRIDGE_MAX_MESSAGES`     | no       | `12`                     | maximum conversation messages forwarded in a request                              |
-| `BRIDGE_MAX_PROMPT_CHARS` | no       | `8000`                   | maximum length of the text the bridge sends to Telegram: two messages, not six    |
-| `BRIDGE_MAX_FILE_MB`      | no       | `10`                     | biggest single attachment, in MB                                                  |
-| `BRIDGE_MAX_TOTAL_MB`     | no       | `25`                     | all attachments of one request together, in MB                                    |
-| `BRIDGE_MAX_ATTACHMENTS`  | no       | `10`                     | how many attachments one request may carry                                        |
-| `BRIDGE_QUIET_GAP`        | no       | `1.5`                    | seconds of silence after the last message that count as end of reply              |
-| `BRIDGE_QUEUE_TIMEOUT`    | no       | `120`                    | seconds a request may wait for the one Telegram conversation before it gets a 503 |
-| `BRIDGE_LOG_LEVEL`        | no       | `INFO`                   | `DEBUG` if you want to see everything                                             |
-| `BRIDGE_FAKE`             | no       | `0`                      | `1` = demo mode without Telegram                                                  |
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `TELEGRAM_API_ID` | yes | - | the api_id number |
+| `TELEGRAM_API_HASH` | yes | - | the api_hash |
+| `TELEGRAM_SESSION` | no | `instinct_bridge` | session file path (`.session` is appended) |
+| `INSTINCT_BOT` | no | `@instinct_telegram_bot` | Instinct bot username |
+| `BRIDGE_TIMEOUT` | no | `180` | maximum seconds to wait for a reply |
+| `BRIDGE_HOST` | no | `127.0.0.1` | server address |
+| `BRIDGE_PORT` | no | `8787` | server port |
+| `BRIDGE_MODEL` | no | `instinct-telegram` | model name the server advertises |
+| `BRIDGE_API_KEY` | no | empty | if set, every request must send `Authorization: Bearer <key>` |
+| `BRIDGE_MAX_MESSAGES` | no | `12` | maximum conversation messages forwarded in a request |
+| `BRIDGE_MAX_PROMPT_CHARS` | no | `8000` | maximum length of the text the bridge sends to Telegram: two messages, not six |
+| `BRIDGE_MAX_FILE_MB` | no | `10` | biggest single attachment, in MB |
+| `BRIDGE_MAX_TOTAL_MB` | no | `25` | all attachments of one request together, in MB |
+| `BRIDGE_MAX_ATTACHMENTS` | no | `10` | how many attachments one request may carry |
+| `BRIDGE_QUIET_GAP` | no | `1.5` | seconds of silence after the last message that count as end of reply |
+| `BRIDGE_QUEUE_TIMEOUT` | no | `120` | seconds a request may wait for the one Telegram conversation before it gets a 503 |
+| `BRIDGE_LOG_LEVEL` | no | `INFO` | `DEBUG` if you want to see everything |
+| `BRIDGE_FAKE` | no | `0` | `1` = demo mode without Telegram |
 
 **PowerShell (Windows):**
 
@@ -375,7 +380,7 @@ setx TELEGRAM_API_HASH "0123456789abcdef0123456789abcdef"
 python bridge.py --login
 ```
 
-- It asks for your phone number (Telegram format: `+201200000000`).
+- It asks for your phone number (Telegram format: `+201206109475`).
 - A code arrives in Telegram, type it.
 - If you have a 2FA password, type it.
 - Then `instinct_bridge.session` is saved next to the script and you never need the code
@@ -473,14 +478,7 @@ served one after another. That is deliberate.
   message, instead of a request that hangs until the client's own timeout:
 
 ```json
-{
-  "error": {
-    "message": "The bridge is busy with another request. It waited 120 seconds for its turn and gave up. The bridge handles one request at a time because it is one Telegram conversation, so send this request again in a moment.",
-    "type": "bridge_busy",
-    "code": "bridge_busy",
-    "param": null
-  }
-}
+{"error": {"message": "The bridge is busy with another request. It waited 120 seconds for its turn and gave up. The bridge handles one request at a time because it is one Telegram conversation, so send this request again in a moment.", "type": "bridge_busy", "code": "bridge_busy", "param": null}}
 ```
 
 - Waits are logged: `Request req_... waited 3.2 seconds for the previous request to finish`,
@@ -561,14 +559,14 @@ Instinct:
   the section is left out completely.
 - An `[INSTRUCTIONS]` section containing exactly this:
 
-````
+```
 - If you need to run a tool, send one message that holds only JSON, with no words before or after it, and no ```:
 {"tool_calls":[{"name":"<tool name>","arguments":{...}}]}
 - You can put more than one tool in the same tool_calls array.
 - arguments must be an object that matches the tool parameters.
 - Use only tool names listed in [TOOLS], never invent new ones.
 - If no tool is needed, send plain text only. Never mix text and JSON in one message.
-````
+```
 
 **The reply comes back in one of two shapes:**
 
@@ -577,26 +575,19 @@ Instinct:
 
 ```json
 {
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": null,
-        "tool_calls": [
-          {
-            "id": "call_9cf5ed144016e0eed00d7673",
-            "type": "function",
-            "function": {
-              "name": "read_file",
-              "arguments": "{\"path\":\"main.py\"}"
-            }
-          }
-        ]
-      },
-      "finish_reason": "tool_calls"
-    }
-  ]
+  "choices": [{
+    "index": 0,
+    "message": {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [{
+        "id": "call_9cf5ed144016e0eed00d7673",
+        "type": "function",
+        "function": {"name": "read_file", "arguments": "{\"path\":\"main.py\"}"}
+      }]
+    },
+    "finish_reason": "tool_calls"
+  }]
 }
 ```
 
@@ -780,13 +771,13 @@ content part, the bridge reads it, sends it to the bot, and the bot answers abou
 
 ### What the bridge accepts
 
-| Part the client sends                                                      | What the bridge does                             |
-| -------------------------------------------------------------------------- | ------------------------------------------------ |
-| `{"type": "image_url", "image_url": {"url": "data:image/png;base64,..."}}` | decodes it, sends a **photo**                    |
-| `{"type": "image_url", "image_url": {"url": "https://..."}}`               | downloads it (30 s timeout), sends a **photo**   |
-| `{"type": "file", "file": {"filename": "x.pdf", "file_data": "data:..."}}` | sends a **document**                             |
-| `{"type": "input_file", "filename": "x.pdf", "file_data": "data:..."}`     | sends a **document**                             |
-| `{"type": "file", "file": {"file_id": "file-abc"}}`                        | refused: the bridge cannot download a file by id |
+| Part the client sends | What the bridge does |
+|---|---|
+| `{"type": "image_url", "image_url": {"url": "data:image/png;base64,..."}}` | decodes it, sends a **photo** |
+| `{"type": "image_url", "image_url": {"url": "https://..."}}` | downloads it (30 s timeout), sends a **photo** |
+| `{"type": "file", "file": {"filename": "x.pdf", "file_data": "data:..."}}` | sends a **document** |
+| `{"type": "input_file", "filename": "x.pdf", "file_data": "data:..."}` | sends a **document** |
+| `{"type": "file", "file": {"file_id": "file-abc"}}` | refused: the bridge cannot download a file by id |
 
 The photo path takes **png and jpeg**, which is what Telegram and Telethon build a photo
 from. A gif or a webp still travels, but as a document, so it is not dropped. Anything that
@@ -806,12 +797,12 @@ reply after that id, so an answer to the text and an answer to the photo are bot
 
 ### Caps (the guard rails)
 
-| Limit                    | Default | Variable                                         |
-| ------------------------ | ------- | ------------------------------------------------ |
-| one file                 | 10 MB   | `BRIDGE_MAX_FILE_MB`                             |
-| all files of one request | 25 MB   | `BRIDGE_MAX_TOTAL_MB`                            |
-| number of files          | 10      | `BRIDGE_MAX_ATTACHMENTS`                         |
-| whole request body       | 64 MB   | fixed (base64 makes a file about a third bigger) |
+| Limit | Default | Variable |
+|---|---|---|
+| one file | 10 MB | `BRIDGE_MAX_FILE_MB` |
+| all files of one request | 25 MB | `BRIDGE_MAX_TOTAL_MB` |
+| number of files | 10 | `BRIDGE_MAX_ATTACHMENTS` |
+| whole request body | 64 MB | fixed (base64 makes a file about a third bigger) |
 
 Go over a cap and the client gets a normal 400 with a plain sentence, never a silent drop:
 
@@ -833,8 +824,8 @@ Three separate things, and the smallest one wins:
    rules dropped. It also adds one line at the top so the model knows what happened instead
    of quietly getting half a request:
    `[NOTE] This request was longer than the bridge can send, so it was trimmed: older
-messages were dropped and the newest one may be shortened. Ask for the missing part if
-you need it.`
+   messages were dropped and the newest one may be shortened. Ask for the missing part if
+   you need it.`
 3. **The reply side**: the bridge keeps reading messages from the bot until Telegram is
    quiet for `BRIDGE_QUIET_GAP` seconds (1.5 by default), or until `BRIDGE_TIMEOUT` (180 s)
    runs out. A long answer arrives as several messages and is joined in order.
@@ -872,37 +863,30 @@ with no account and no login code.
 
 ## 11) Common errors
 
-| Message                                                                          | Cause                                                                    | Fix                                                                                                |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `This account is not logged in to Telegram...`                                   | no valid session                                                         | `python bridge.py --login`                                                                         |
-| `Cannot find the bot @instinct_telegram_bot...`                                  | wrong username, or the chat is not open                                  | open the chat and press Start, or fix `INSTINCT_BOT`                                               |
-| `Not allowed to write in the chat with...`                                       | the bot chat is closed or blocked                                        | open the chat in Telegram and press Start                                                          |
-| `Telegram asked for a N second wait before sending (flood wait)`                 | too many requests too fast, and less time is left than the wait needs    | the bridge waits and retries by itself when it can; if you see this, wait N seconds and send again |
-| `Telegram kept asking for a flood wait, so the bridge stopped retrying the send` | two waits in a row and Telegram still refuses                            | wait a few minutes, send again, and slow down                                                      |
-| `The bridge is busy with another request` (HTTP 503)                             | another request held the conversation longer than `BRIDGE_QUEUE_TIMEOUT` | retry; run one client at a time, or raise the timeout                                              |
-| `No reply from Instinct within N seconds`                                        | the bot was slow, or no connection                                       | raise `BRIDGE_TIMEOUT`, and check with `--status`                                                  |
-| `Cannot open port 8787...`                                                       | the port is busy                                                         | `--port 8788`, or close the other program                                                          |
-| `Wrong API key`                                                                  | `BRIDGE_API_KEY` does not match                                          | put the same key in the client                                                                     |
-| `The telethon package is not installed`                                          | the library is missing                                                   | `pip install -r requirements.txt`                                                                  |
-| `Could not send the message to Telegram after several attempts`                  | network or Telegram server                                               | check your connection and retry                                                                    |
-| `No user message in the request`                                                 | the client sent empty `messages`                                         | not a bridge problem, check the client config                                                      |
-| `The file 'x' is 12.4 MB, over the 10.0 MB limit for one file`                   | the attachment is too big                                                | compress it, or raise `BRIDGE_MAX_FILE_MB`                                                         |
-| `The attachments in this request add up to ...`                                  | too much in one request                                                  | send fewer files, or raise `BRIDGE_MAX_TOTAL_MB`                                                   |
-| `This request carries more attachments than the limit of 10`                     | too many files                                                           | send fewer, or raise `BRIDGE_MAX_ATTACHMENTS`                                                      |
-| `The image 'x' is not a png, jpeg, gif or webp file`                             | the payload is not a real image                                          | convert it to png or jpeg                                                                          |
-| `This request sends a file by id`                                                | the client sent `file_id`, not data                                      | send inline data or an http(s) link                                                                |
+| Message | Cause | Fix |
+|---|---|---|
+| `This account is not logged in to Telegram...` | no valid session | `python bridge.py --login` |
+| `Cannot find the bot @instinct_telegram_bot...` | wrong username, or the chat is not open | open the chat and press Start, or fix `INSTINCT_BOT` |
+| `Not allowed to write in the chat with...` | the bot chat is closed or blocked | open the chat in Telegram and press Start |
+| `Telegram asked for a N second wait before sending (flood wait)` | too many requests too fast, and less time is left than the wait needs | the bridge waits and retries by itself when it can; if you see this, wait N seconds and send again |
+| `Telegram kept asking for a flood wait, so the bridge stopped retrying the send` | two waits in a row and Telegram still refuses | wait a few minutes, send again, and slow down |
+| `The bridge is busy with another request` (HTTP 503) | another request held the conversation longer than `BRIDGE_QUEUE_TIMEOUT` | retry; run one client at a time, or raise the timeout |
+| `No reply from Instinct within N seconds` | the bot was slow, or no connection | raise `BRIDGE_TIMEOUT`, and check with `--status` |
+| `Cannot open port 8787...` | the port is busy | `--port 8788`, or close the other program |
+| `Wrong API key` | `BRIDGE_API_KEY` does not match | put the same key in the client |
+| `The telethon package is not installed` | the library is missing | `pip install -r requirements.txt` |
+| `Could not send the message to Telegram after several attempts` | network or Telegram server | check your connection and retry |
+| `No user message in the request` | the client sent empty `messages` | not a bridge problem, check the client config |
+| `The file 'x' is 12.4 MB, over the 10.0 MB limit for one file` | the attachment is too big | compress it, or raise `BRIDGE_MAX_FILE_MB` |
+| `The attachments in this request add up to ...` | too much in one request | send fewer files, or raise `BRIDGE_MAX_TOTAL_MB` |
+| `This request carries more attachments than the limit of 10` | too many files | send fewer, or raise `BRIDGE_MAX_ATTACHMENTS` |
+| `The image 'x' is not a png, jpeg, gif or webp file` | the payload is not a real image | convert it to png or jpeg |
+| `This request sends a file by id` | the client sent `file_id`, not data | send inline data or an http(s) link |
 
 Every error goes back to the client in standard OpenAI shape:
 
 ```json
-{
-  "error": {
-    "message": "...",
-    "type": "timeout",
-    "code": "timeout",
-    "param": null
-  }
-}
+{"error": {"message": "...", "type": "timeout", "code": "timeout", "param": null}}
 ```
 
 ---
@@ -955,7 +939,7 @@ Every error goes back to the client in standard OpenAI shape:
      characters goes first and the media follows without one, a second attachment never
      takes a caption, the photo path and the document path are used for the right file, and
      a flood wait is retried for a file as well as for text.
-   - Reply parsing: plain text, JSON, JSON inside ` `, the OpenAI shape, one tool,
+   - Reply parsing: plain text, JSON, JSON inside ``` ```, the OpenAI shape, one tool,
      several tools, `arguments` as a string, an unknown tool (falls back to text), broken
      JSON.
    - The server: `/v1/models`, plain `/v1/chat/completions`, with tools, text streaming,
@@ -979,7 +963,7 @@ Every error goes back to the client in standard OpenAI shape:
    `Fake bridge: 1 attachment(s) would go to Telegram: attachment-1.png (208 bytes, photo)`.
 3. The too-big path against a live server: with `BRIDGE_MAX_FILE_MB=0.1`, a 300 KB image
    answered 400 with `The file 'attachment-1' is 293 KB, over the 102 KB limit for one file.
-Send a smaller file, or split it into parts.`
+   Send a smaller file, or split it into parts.`
 4. The `.env` in the archive is read by the script: `BRIDGE_MAX_PROMPT_CHARS=8000` and
    `BRIDGE_MAX_MESSAGES=12` arrive in `Config` without any environment variable set.
 5. Running the CLI with `--fake` and `--status`.
