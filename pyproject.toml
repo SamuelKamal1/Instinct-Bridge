@@ -28,6 +28,12 @@ classifiers = [
 ]
 dependencies = ["telethon>=1.36,<2"]
 
+[project.urls]
+Homepage = "https://github.com/SamuelKamal1/Instinct-Bridge"
+Repository = "https://github.com/SamuelKamal1/Instinct-Bridge"
+Issues = "https://github.com/SamuelKamal1/Instinct-Bridge/issues"
+Changelog = "https://github.com/SamuelKamal1/Instinct-Bridge/blob/main/CHANGELOG.md"
+
 [project.scripts]
 instinct-bridge = "bridge:main"
 
