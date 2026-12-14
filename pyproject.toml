@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "instinct-telegram-bridge"
+version = "1.5.0"
+description = "Talk to Instinct from a terminal or from any OpenAI or Anthropic compatible client, over your own Telegram account."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Samuel Kamal" }]
+keywords = ["instinct", "telegram", "telethon", "openai", "anthropic", "bridge", "llm"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Communications :: Chat",
+    "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+]
+dependencies = ["telethon>=1.36,<2"]
+
+[project.scripts]
+instinct-bridge = "bridge:main"
+
+[tool.setuptools]
+py-modules = ["bridge"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+
+[tool.mypy]
+# ruff's py39 target already enforces Python 3.9 syntax; mypy itself dropped 3.9
+# analysis, so it checks against the interpreter that runs it (3.11 in CI).
+ignore_missing_imports = true
+files = ["bridge.py"]
+warn_unused_configs = true
+show_error_codes = true

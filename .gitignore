@@ -1,0 +1,10 @@
+.env
+*.session
+*.session-journal
+__pycache__/
+*.pyc
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+*.egg-info/

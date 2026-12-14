@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "instinct": {
+      "name": "Instinct (Telegram Bridge)",
+      "env": ["INSTINCT_BRIDGE_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8787/v1"
+      },
+      "models": {
+        "instinct-telegram": {
+          "name": "Instinct (Telegram)",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 23192,
+            "output": 8192
+          }
+        }
+      }
+    }
+  }
+}

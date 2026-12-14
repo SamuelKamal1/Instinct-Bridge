@@ -1,0 +1,19 @@
+[
+  {
+    "name": "Instinct Telegram",
+    "vendor": "customendpoint",
+    "apiKey": "${input:instinctBridgeKey}",
+    "apiType": "chat-completions",
+    "models": [
+      {
+        "id": "instinct-telegram",
+        "name": "Instinct (Telegram)",
+        "url": "http://127.0.0.1:8787/v1/chat/completions",
+        "toolCalling": true,
+        "vision": true,
+        "maxInputTokens": 15000,
+        "maxOutputTokens": 8192
+      }
+    ]
+  }
+]
